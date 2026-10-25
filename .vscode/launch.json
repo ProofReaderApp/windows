@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ProofReader",
+      "type": "winapp",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "inputFolder": "${workspaceFolder}/build/bin/Debug",
+      "debuggerType": "coreclr"
+    }
+  ]
+}
