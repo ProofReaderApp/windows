@@ -23,6 +23,11 @@ class MainView : Component
         bool showSettings = editing || !settings.IsComplete;
 
         return ScrollViewer(Border(VStack(
+            Component<ProofreadingView, ProofreadingProps>(new(
+                settings,
+                capture,
+                () => setEditing(true),
+                () => window?.Hide())).IsVisible(!showSettings),
             showSettings
                 ? Component<SettingsView, SettingsProps>(new(
                     settings,
@@ -32,12 +37,7 @@ class MainView : Component
                         setEditing(false);
                     },
                     () => setEditing(false)))
-                : null,
-            Component<ProofreadingView, ProofreadingProps>(new(
-                settings,
-                capture,
-                () => setEditing(true),
-                () => window?.Hide())).IsVisible(!showSettings)))
+                : null))
             .Padding(20).Width(showSettings ? 500 : 400))
             .Set(scroller => scroller.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden);
     }

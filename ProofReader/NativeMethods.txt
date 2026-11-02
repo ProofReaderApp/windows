@@ -24,6 +24,7 @@ SetForegroundWindow
 SysFreeString
 TrackPopupMenu
 UIA_PATTERN_ID
+UIA_PROPERTY_ID
 WM_CLOSE
 WM_HOTKEY
 WM_SETTINGCHANGE

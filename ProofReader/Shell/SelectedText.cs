@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.System.Com;
+using Windows.Win32.System.Variant;
 using Windows.Win32.UI.Accessibility;
 
 namespace ProofReader.Shell;
@@ -25,6 +26,8 @@ static unsafe class SelectedText
     {
         IUIAutomation* automation = null;
         IUIAutomationElement* focused = null;
+        IUIAutomationCondition* condition = null;
+        IUIAutomationElement* child = null;
         IUIAutomationTextPattern* pattern = null;
         IUIAutomationTextRangeArray* selection = null;
         IUIAutomationTextRange* range = null;
@@ -39,6 +42,19 @@ static unsafe class SelectedText
 
             Guid patternId = IUIAutomationTextPattern.IID_Guid;
             pattern = (IUIAutomationTextPattern*)focused->GetCurrentPatternAs(UIA_PATTERN_ID.UIA_TextPatternId, &patternId);
+            if (pattern == null)
+            {
+                VARIANT trueValue = default;
+                trueValue.Anonymous.Anonymous.vt = VARENUM.VT_BOOL;
+                trueValue.Anonymous.Anonymous.Anonymous.boolVal = VARIANT_BOOL.VARIANT_TRUE;
+                condition = automation->CreatePropertyCondition(UIA_PROPERTY_ID.UIA_IsTextPatternAvailablePropertyId, trueValue);
+                child = focused->FindFirst(TreeScope.TreeScope_Descendants, condition);
+                if (child != null)
+                {
+                    pattern = (IUIAutomationTextPattern*)child->GetCurrentPatternAs(UIA_PATTERN_ID.UIA_TextPatternId, &patternId);
+                }
+            }
+
             if (pattern == null ||
                 (selection = pattern->GetSelection()) == null || selection->Length == 0 ||
                 (range = selection->GetElement(0)) == null)
@@ -59,6 +75,8 @@ static unsafe class SelectedText
             if (range != null) range->Release();
             if (selection != null) selection->Release();
             if (pattern != null) pattern->Release();
+            if (child != null) child->Release();
+            if (condition != null) condition->Release();
             if (focused != null) focused->Release();
             if (automation != null) automation->Release();
         }

@@ -36,21 +36,23 @@ class ProofreadingView : Component<ProofreadingProps>
         var (followUp, setFollowUp) = UseState("");
         var (result, setResult) = UseState("");
         var (history, setHistory) = UseState<IReadOnlyList<ChatMessage>>(Array.Empty<ChatMessage>());
-        var (busy, setBusy) = UseState(false);
+        var (loading, setLoading) = UseState(false);
+        var (followingUp, setFollowingUp) = UseState(false);
+        var (error, setError) = UseState(false);
         var request = UseRef<CancellationTokenSource?>(null);
         bool dark = UseIsDarkTheme();
 
         Goal goal = Goals.All[goalIndex];
-        bool hasResult = history.Count > 2;
-        bool loading = busy && !hasResult;
-        bool followingUp = busy && hasResult;
-        bool diffShown = goal.Diff && showDiff && result != "";
+        bool hasResult = result != "";
+        bool busy = loading || followingUp;
+        bool diffShown = goal.Diff && showDiff && hasResult;
 
         void CancelRequest()
         {
             request.Current?.Cancel();
             request.Current = null;
-            setBusy(false);
+            setLoading(false);
+            setFollowingUp(false);
         }
 
         async void Send(IReadOnlyList<ChatMessage> messages)
@@ -58,8 +60,15 @@ class ProofreadingView : Component<ProofreadingProps>
             var cancel = new CancellationTokenSource();
             request.Current = cancel;
             bool isFollowUp = messages.Count > 2;
-            setHistory(messages);
-            setBusy(true);
+            setError(false);
+            if (isFollowUp)
+            {
+                setFollowingUp(true);
+            }
+            else
+            {
+                setLoading(true);
+            }
 
             string reply = await ChatApi.SendAsync(messages, Props.Settings, cancel.Token);
             if (request.Current != cancel)
@@ -67,7 +76,8 @@ class ProofreadingView : Component<ProofreadingProps>
                 return;
             }
             request.Current = null;
-            setBusy(false);
+            setLoading(false);
+            setFollowingUp(false);
 
             if (reply != "")
             {
@@ -78,13 +88,9 @@ class ProofreadingView : Component<ProofreadingProps>
                     setFollowUp("");
                 }
             }
-            else if (isFollowUp)
-            {
-                setHistory(messages.Take(messages.Count - 1).ToList());
-            }
             else
             {
-                setResult("API Error");
+                setError(true);
             }
         }
 
@@ -114,6 +120,7 @@ class ProofreadingView : Component<ProofreadingProps>
             setFollowUp("");
             setResult("");
             setHistory([]);
+            setError(false);
         }
 
         UseEffect(() =>
@@ -121,14 +128,17 @@ class ProofreadingView : Component<ProofreadingProps>
             if (Props.Capture is { } capture)
             {
                 setOriginal(capture.Text);
+                setFollowUp("");
                 setResult("");
+                setHistory([]);
                 Proofread(capture.Text);
             }
         }, Props.Capture);
 
+        string sent = history.Count > 1 ? history[1].Content : "";
         var resultParts = UseMemo(
-            () => diffShown ? Diff.Words(Normalize(original), result) : [new DiffPart(Change.Same, result)],
-            diffShown, original, result);
+            () => diffShown ? Diff.Words(sent, result) : [new DiffPart(Change.Same, result)],
+            diffShown, sent, result);
 
         var copy = new Command
         {
@@ -158,7 +168,7 @@ class ProofreadingView : Component<ProofreadingProps>
                     Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock("Clear")), Clear)
                         .SubtleButton().Padding(6, 3).FontSize(12).AutomationName("Clear")),
                 TextBox(original, setOriginal)
-                    .AcceptsReturn().TextWrapping()
+                    .AcceptsReturn().TextWrapping().IsSpellCheckEnabled(false)
                     .Set(box => Microsoft.UI.Xaml.Controls.ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto))
                     .Height(120).AutomationName("Original Text")),
 
@@ -196,7 +206,13 @@ class ProofreadingView : Component<ProofreadingProps>
 
             Divider(),
 
-            Button(Label("\uE8C8", "Copy Result")).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName("Copy Result"));
+            Button(Label("\uE8C8", "Copy Result")).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName("Copy Result"),
+
+            ContentDialog("Connection Failed", TextBlock("Could not get a response from the API.")) with
+            {
+                IsOpen = error,
+                OnClosed = _ => setError(false),
+            });
     }
 
     static string Normalize(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
