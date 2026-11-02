@@ -6,13 +6,21 @@ using Microsoft.UI.Xaml;
 
 using Windows.UI;
 using Windows.Win32;
+using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
 
 using ProofReader.Shell;
 using ProofReader.Views;
 
-if (!SingleInstance.Acquire())
+using Mutex mutex = new(true, "ProofReaderSingleInstanceMutex", out bool createdNew);
+if (!createdNew)
 {
+    HWND existing = PInvoke.FindWindow(ShellWindow.ClassName, null);
+    if (existing != HWND.Null)
+    {
+        PInvoke.AllowSetForegroundWindow(PInvoke.ASFW_ANY);
+        PInvoke.PostMessage(existing, ShellWindow.ShowMessage, default, default);
+    }
     return;
 }
 
@@ -67,7 +75,7 @@ ReactorApp.Run(_ =>
                 PInvoke.MessageBeep(MESSAGEBOX_STYLE.MB_ICONWARNING);
                 return;
             }
-            Captures.Publish(text);
+            ProofreadingView.Capture(text);
             Show();
         },
         exit: () =>

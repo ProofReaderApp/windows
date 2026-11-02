@@ -14,9 +14,9 @@
 
   <Properties>
     <DisplayName>ProofReader</DisplayName>
+    <Description>A proofreading application</Description>
     <PublisherDisplayName>Mykhailo Hroshevyi</PublisherDisplayName>
     <Logo>Assets\Square150x150Logo.png</Logo>
-    <Description>A proofreading application</Description>
   </Properties>
 
   <Dependencies>
@@ -38,8 +38,8 @@
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
-        <desktop:Extension Category="windows.startupTask" Executable="ProofReader.exe" EntryPoint="Windows.FullTrustApplication" uap10:Parameters="--autostart">
-          <desktop:StartupTask TaskId="ProofReader" Enabled="true" DisplayName="ProofReader" />
+        <desktop:Extension Category="windows.startupTask" uap10:Parameters="--autostart">
+          <desktop:StartupTask TaskId="ProofReader" />
         </desktop:Extension>
       </Extensions>
     </Application>

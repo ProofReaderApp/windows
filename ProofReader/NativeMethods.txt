@@ -10,14 +10,10 @@ DestroyMenu
 FindWindow
 GetCursorPos
 GetModuleHandle
-GetProcAddress
-HKEY_CURRENT_USER
 IUIAutomation
 IUIAutomationTextPattern
-LoadLibraryEx
 MessageBeep
 PostMessage
-RegGetValue
 RegisterClass
 RegisterHotKey
 SetForegroundWindow
@@ -27,5 +23,4 @@ UIA_PATTERN_ID
 UIA_PROPERTY_ID
 WM_CLOSE
 WM_HOTKEY
-WM_SETTINGCHANGE
 WM_USER

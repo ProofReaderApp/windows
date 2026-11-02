@@ -1,3 +1,6 @@
+using System.Text;
+
+using Microsoft.UI;
 using Microsoft.UI.Reactor;
 using Microsoft.UI.Reactor.Core;
 using Microsoft.UI.Text;
@@ -6,69 +9,57 @@ using Microsoft.UI.Xaml.Controls;
 
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
-using Windows.UI;
 
 using ProofReader.Config;
 using ProofReader.Services;
-using ProofReader.Shell;
 
 using static Microsoft.UI.Reactor.Factories;
-using static ProofReader.Views.Ui;
 
 namespace ProofReader.Views;
 
-record ProofreadingProps(ApiSettings Settings, Capture? Capture, Action OnShowSettings, Action OnCopied);
+record ProofreadingProps(ApiSettings Settings, Action<bool> SetEditing);
 
 class ProofreadingView : Component<ProofreadingProps>
 {
-    static readonly uint[] AddedText = [0x107C10, 0x54B054];
-    static readonly uint[] AddedBackground = [0xDFF6DD, 0x1E3A1E];
-    static readonly uint[] RemovedText = [0xD13438, 0xE88E8E];
-    static readonly uint[] RemovedBackground = [0xFDE7E9, 0x3A1E1E];
+    static Action<string>? onCapture;
 
-    record RenderedResult(List<DiffPart> Parts, bool Dark);
+    public static void Capture(string text) => onCapture?.Invoke(text);
 
     public override Element Render()
     {
         var (goalIndex, setGoalIndex) = UseState(0);
-        var (showDiff, setShowDiff) = UseState(Goals.All[0].Diff);
+        var (showDiff, setShowDiff) = UseState(true);
         var (original, setOriginal) = UseState("");
         var (followUp, setFollowUp) = UseState("");
-        var (result, setResult) = UseState("");
-        var (history, setHistory) = UseState<IReadOnlyList<ChatMessage>>(Array.Empty<ChatMessage>());
-        var (loading, setLoading) = UseState(false);
-        var (followingUp, setFollowingUp) = UseState(false);
+        var (history, setHistory) = UseState(Array.Empty<ChatMessage>());
+        var (busy, setBusy) = UseState(false);
         var (error, setError) = UseState(false);
         var request = UseRef<CancellationTokenSource?>(null);
-        bool dark = UseIsDarkTheme();
+        var window = UseWindow();
 
         Goal goal = Goals.All[goalIndex];
+        string sent = history.Length > 1 ? history[1].Content : "";
+        string result = history.Length > 0 ? history[^1].Content : "";
         bool hasResult = result != "";
-        bool busy = loading || followingUp;
         bool diffShown = goal.Diff && showDiff && hasResult;
+        var parts = UseMemo(
+            () => diffShown ? Diff.Words(sent, result) : [new DiffPart(Change.Same, result)],
+            diffShown, sent, result);
 
         void CancelRequest()
         {
             request.Current?.Cancel();
             request.Current = null;
-            setLoading(false);
-            setFollowingUp(false);
+            setBusy(false);
         }
 
-        async void Send(IReadOnlyList<ChatMessage> messages)
+        async void Send(ChatMessage[] messages)
         {
+            CancelRequest();
             var cancel = new CancellationTokenSource();
             request.Current = cancel;
-            bool isFollowUp = messages.Count > 2;
+            setBusy(true);
             setError(false);
-            if (isFollowUp)
-            {
-                setFollowingUp(true);
-            }
-            else
-            {
-                setLoading(true);
-            }
 
             string reply = await ChatApi.SendAsync(messages, Props.Settings, cancel.Token);
             if (request.Current != cancel)
@@ -76,69 +67,45 @@ class ProofreadingView : Component<ProofreadingProps>
                 return;
             }
             request.Current = null;
-            setLoading(false);
-            setFollowingUp(false);
+            setBusy(false);
 
-            if (reply != "")
-            {
-                setResult(reply);
-                setHistory([.. messages, new ChatMessage("assistant", reply)]);
-                if (isFollowUp)
-                {
-                    setFollowUp("");
-                }
-            }
-            else
+            if (reply == "")
             {
                 setError(true);
+                return;
             }
+
+            setHistory([.. messages, new ChatMessage("assistant", reply)]);
+            setFollowUp("");
         }
 
         void Proofread(string text)
         {
-            if (text == "")
-            {
-                return;
-            }
             CancelRequest();
-            Send([new ChatMessage("system", goal.Prompt), new ChatMessage("user", Normalize(text))]);
+            setOriginal(text);
+            setFollowUp("");
+            setHistory([]);
+            setError(false);
+
+            if (text != "" && Props.Settings.IsComplete)
+            {
+                Send([new ChatMessage("system", goal.Prompt), new ChatMessage("user", text)]);
+            }
         }
 
         void FollowUp()
         {
-            if (followUp == "" || !hasResult || busy)
+            if (followUp != "" && !busy)
             {
-                return;
+                Send([.. history, new ChatMessage("user", followUp)]);
             }
-            Send([.. history, new ChatMessage("user", followUp)]);
         }
 
-        void Clear()
+        onCapture = text =>
         {
-            CancelRequest();
-            setOriginal("");
-            setFollowUp("");
-            setResult("");
-            setHistory([]);
-            setError(false);
-        }
-
-        UseEffect(() =>
-        {
-            if (Props.Capture is { } capture)
-            {
-                setOriginal(capture.Text);
-                setFollowUp("");
-                setResult("");
-                setHistory([]);
-                Proofread(capture.Text);
-            }
-        }, Props.Capture);
-
-        string sent = history.Count > 1 ? history[1].Content : "";
-        var resultParts = UseMemo(
-            () => diffShown ? Diff.Words(sent, result) : [new DiffPart(Change.Same, result)],
-            diffShown, sent, result);
+            Props.SetEditing(false);
+            Proofread(text);
+        };
 
         var copy = new Command
         {
@@ -146,33 +113,29 @@ class ProofreadingView : Component<ProofreadingProps>
             Execute = () =>
             {
                 CopyText(result);
-                Props.OnCopied();
+                window?.Hide();
             },
-            CanExecute = result != "",
+            CanExecute = hasResult,
             Accelerator = Accelerator(VirtualKey.C, VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu),
         };
 
         return VStack(16,
             Header("Goal",
-                Button(Icon(FontIcon("\uE713", fontSize: 20)), Props.OnShowSettings)
+                Button(Icon(FontIcon("\uE713", fontSize: 20)), () => Props.SetEditing(true))
                     .SubtleButton().Padding(6).ToolTip("Settings").AutomationName("Settings")),
 
-            ComboBox(Goals.Titles, goalIndex, index =>
-            {
-                setGoalIndex(index);
-                setShowDiff(Goals.All[index].Diff);
-            }).HAlign(HorizontalAlignment.Stretch),
+            ComboBox(Goals.Titles, goalIndex, setGoalIndex)
+                .HAlign(HorizontalAlignment.Stretch),
 
             VStack(8,
                 Header("Original Text",
-                    Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock("Clear")), Clear)
+                    Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock("Clear")), () => Proofread(""))
                         .SubtleButton().Padding(6, 3).FontSize(12).AutomationName("Clear")),
                 TextBox(original, setOriginal)
                     .AcceptsReturn().TextWrapping().IsSpellCheckEnabled(false)
-                    .Set(box => Microsoft.UI.Xaml.Controls.ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto))
                     .Height(120).AutomationName("Original Text")),
 
-            Button(Label("\uE768", "Run Proofreading", loading), () => Proofread(original))
+            Button(Label("\uE768", "Run Proofreading", busy && !hasResult), () => Proofread(original))
                 .AccentButton().IsEnabled(original != "" && !busy).AutomationName("Run Proofreading"),
 
             VStack(8,
@@ -181,11 +144,7 @@ class ProofreadingView : Component<ProofreadingProps>
                         .MinWidth(0).Opacity(goal.Diff ? 1 : 0).IsEnabled(goal.Diff)).MinHeight(32),
                 (RichEditBox() with { IsReadOnly = true, IsSpellCheckEnabled = false })
                     .TextWrapping()
-                    .Set(box =>
-                    {
-                        Microsoft.UI.Xaml.Controls.ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
-                        RenderResult(box, new RenderedResult(resultParts, dark));
-                    })
+                    .Set(box => RenderResult(box, parts))
                     .OnMount(control => ((RichEditBox)control).CopyingToClipboard += CopyVisibleSelection)
                     .Height(120)),
 
@@ -200,11 +159,11 @@ class ProofreadingView : Component<ProofreadingProps>
                             }
                         })
                         .IsEnabled(!busy).Flex(grow: 1, basis: 0).AutomationName("Follow up"),
-                    Button(Label("\uE724", "Send", followingUp), FollowUp)
+                    Button(Label("\uE724", "Send", busy), FollowUp)
                         .IsEnabled(followUp != "" && !busy).AutomationName("Send")) with { ColumnGap = 8 }
                 : null,
 
-            Divider(),
+            Border(Empty()).Height(1).Background(Theme.DividerStroke),
 
             Button(Label("\uE8C8", "Copy Result")).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName("Copy Result"),
 
@@ -215,25 +174,25 @@ class ProofreadingView : Component<ProofreadingProps>
             });
     }
 
-    static string Normalize(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+    static Element Header(string title, Element right) =>
+        Grid([GridSize.Star()], [GridSize.Auto],
+            TextBlock(title).SemiBold().VAlign(VerticalAlignment.Center),
+            right.HAlign(HorizontalAlignment.Right).VAlign(VerticalAlignment.Center));
 
-    static void CopyText(string text)
-    {
-        var package = new DataPackage();
-        package.SetText(text);
-        Clipboard.SetContent(package);
-    }
+    static Element Label(string glyph, string text, bool busy = false) =>
+        HStack(8,
+            busy ? ProgressRing().IsActive().Size(16, 16) : Icon(FontIcon(glyph, fontSize: 16)),
+            TextBlock(text));
 
-    static void RenderResult(RichEditBox box, RenderedResult rendered)
+    static void RenderResult(RichEditBox box, List<DiffPart> parts)
     {
-        if (Equals(box.Tag, rendered))
+        if (box.Tag == parts)
         {
             return;
         }
-        box.Tag = rendered;
+        box.Tag = parts;
 
-        string text = string.Concat(rendered.Parts.Select(part => part.Text));
-        int theme = rendered.Dark ? 1 : 0;
+        string text = string.Concat(parts.Select(part => part.Text));
 
         var document = box.Document;
         box.IsReadOnly = false;
@@ -241,19 +200,18 @@ class ProofreadingView : Component<ProofreadingProps>
         document.GetRange(0, text.Length).CharacterFormat = document.GetDefaultCharacterFormat();
 
         int position = 0;
-        foreach (DiffPart part in rendered.Parts)
+        foreach (DiffPart part in parts)
         {
             int end = position + part.Text.Length;
-            if (part.Change != Change.Same)
+            if (part.Change == Change.Added)
             {
-                bool added = part.Change == Change.Added;
+                document.GetRange(position, end).CharacterFormat.ForegroundColor = Colors.MediumSeaGreen;
+            }
+            else if (part.Change == Change.Removed)
+            {
                 var format = document.GetRange(position, end).CharacterFormat;
-                format.ForegroundColor = MakeColor(added ? AddedText[theme] : RemovedText[theme]);
-                format.BackgroundColor = MakeColor(added ? AddedBackground[theme] : RemovedBackground[theme]);
-                if (!added)
-                {
-                    format.Strikethrough = FormatEffect.On;
-                }
+                format.ForegroundColor = Colors.IndianRed;
+                format.Strikethrough = FormatEffect.On;
             }
             position = end;
         }
@@ -262,7 +220,7 @@ class ProofreadingView : Component<ProofreadingProps>
 
     static void CopyVisibleSelection(RichEditBox box, TextControlCopyingToClipboardEventArgs args)
     {
-        if (box.Tag is not RenderedResult rendered)
+        if (box.Tag is not List<DiffPart> parts)
         {
             return;
         }
@@ -270,10 +228,14 @@ class ProofreadingView : Component<ProofreadingProps>
         var selection = box.Document.Selection;
         int start = selection.StartPosition;
         int end = selection.EndPosition;
+        if (start >= end)
+        {
+            return;
+        }
 
-        var text = new System.Text.StringBuilder();
+        var text = new StringBuilder();
         int position = 0;
-        foreach (DiffPart part in rendered.Parts)
+        foreach (DiffPart part in parts)
         {
             int partEnd = position + part.Text.Length;
             int from = Math.Max(start, position);
@@ -284,10 +246,14 @@ class ProofreadingView : Component<ProofreadingProps>
             }
             position = partEnd;
         }
-
         CopyText(text.ToString());
         args.Handled = true;
     }
 
-    static Color MakeColor(uint rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    static void CopyText(string text)
+    {
+        var package = new DataPackage();
+        package.SetText(text);
+        Clipboard.SetContent(package);
+    }
 }

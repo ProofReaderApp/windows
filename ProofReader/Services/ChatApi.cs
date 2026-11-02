@@ -1,6 +1,4 @@
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ProofReader.Services;
@@ -24,18 +22,17 @@ static class ChatApi
 
     public static async Task<string> SendAsync(IReadOnlyList<ChatMessage> messages, ApiSettings settings, CancellationToken cancel = default)
     {
-        string url = settings.Url;
+        string url = settings.Url.TrimEnd('/');
         if (!url.EndsWith("/chat/completions"))
         {
-            url += url.EndsWith('/') ? "chat/completions" : "/chat/completions";
+            url += "/chat/completions";
         }
 
         try
         {
-            string body = JsonSerializer.Serialize(new ChatRequest(settings.Model, messages), ChatJson.Default.ChatRequest);
             using var request = new HttpRequestMessage(HttpMethod.Post, url)
             {
-                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+                Content = JsonContent.Create(new ChatRequest(settings.Model, messages), ChatJson.Default.ChatRequest),
             };
             request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + settings.Key);
 

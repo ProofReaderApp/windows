@@ -3,7 +3,6 @@ using Microsoft.UI.Reactor.Core;
 using Microsoft.UI.Xaml.Controls;
 
 using ProofReader.Services;
-using ProofReader.Shell;
 
 using static Microsoft.UI.Reactor.Factories;
 
@@ -15,19 +14,12 @@ class MainView : Component
     {
         var (settings, setSettings) = UseState(AppSettings.Load());
         var (editing, setEditing) = UseState(false);
-        var capture = UseExternalStore(Captures.Subscribe, () => Captures.Latest);
-        var window = UseWindow();
-
-        UseEffect(() => setEditing(false), capture);
 
         bool showSettings = editing || !settings.IsComplete;
 
         return ScrollViewer(Border(VStack(
-            Component<ProofreadingView, ProofreadingProps>(new(
-                settings,
-                capture,
-                () => setEditing(true),
-                () => window?.Hide())).IsVisible(!showSettings),
+            Component<ProofreadingView, ProofreadingProps>(
+                new(settings, setEditing)).IsVisible(!showSettings),
             showSettings
                 ? Component<SettingsView, SettingsProps>(new(
                     settings,

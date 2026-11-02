@@ -8,8 +8,18 @@ static class Diff
 {
     enum Kind { Space, Word, Punctuation }
 
-    static Kind KindOf(char c) =>
-        char.IsWhiteSpace(c) ? Kind.Space : char.IsPunctuation(c) || char.IsSymbol(c) ? Kind.Punctuation : Kind.Word;
+    static Kind KindOf(char c)
+    {
+        if (char.IsWhiteSpace(c))
+        {
+            return Kind.Space;
+        }
+        if (char.IsPunctuation(c) || char.IsSymbol(c))
+        {
+            return Kind.Punctuation;
+        }
+        return Kind.Word;
+    }
 
     static List<string> Tokenize(string text)
     {
@@ -30,23 +40,24 @@ static class Diff
 
     public static List<DiffPart> Words(string oldText, string newText)
     {
-        List<string> a = Tokenize(oldText);
-        List<string> b = Tokenize(newText);
-        int n = a.Count;
-        int m = b.Count;
+        List<string> oldTokens = Tokenize(oldText);
+        List<string> newTokens = Tokenize(newText);
+        int oldCount = oldTokens.Count;
+        int newCount = newTokens.Count;
 
-        // lcs[i, j] = length of the longest common subsequence of a[i..] and b[j..]
-        var lcs = new int[n + 1, m + 1];
-        for (int i = n - 1; i >= 0; i--)
+        var lcs = new int[oldCount + 1, newCount + 1];
+        for (int i = oldCount - 1; i >= 0; i--)
         {
-            for (int j = m - 1; j >= 0; j--)
+            for (int j = newCount - 1; j >= 0; j--)
             {
-                lcs[i, j] = a[i] == b[j] ? lcs[i + 1, j + 1] + 1 : Math.Max(lcs[i + 1, j], lcs[i, j + 1]);
+                lcs[i, j] = oldTokens[i] == newTokens[j]
+                    ? lcs[i + 1, j + 1] + 1
+                    : Math.Max(lcs[i + 1, j], lcs[i, j + 1]);
             }
         }
 
         var parts = new List<DiffPart>();
-        void Add(Change change, string token)
+        void Append(Change change, string token)
         {
             if (parts.Count > 0 && parts[^1].Change == change)
             {
@@ -58,22 +69,22 @@ static class Diff
             }
         }
 
-        int x = 0;
-        int y = 0;
-        while (x < n || y < m)
+        int oldIndex = 0;
+        int newIndex = 0;
+        while (oldIndex < oldCount || newIndex < newCount)
         {
-            if (x < n && y < m && a[x] == b[y])
+            if (oldIndex < oldCount && newIndex < newCount && oldTokens[oldIndex] == newTokens[newIndex])
             {
-                Add(Change.Same, a[x++]);
-                y++;
+                Append(Change.Same, oldTokens[oldIndex++]);
+                newIndex++;
             }
-            else if (y == m || (x < n && lcs[x + 1, y] >= lcs[x, y + 1]))
+            else if (newIndex == newCount || (oldIndex < oldCount && lcs[oldIndex + 1, newIndex] >= lcs[oldIndex, newIndex + 1]))
             {
-                Add(Change.Removed, a[x++]);
+                Append(Change.Removed, oldTokens[oldIndex++]);
             }
             else
             {
-                Add(Change.Added, b[y++]);
+                Append(Change.Added, newTokens[newIndex++]);
             }
         }
         return parts;

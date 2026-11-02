@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml;
 using ProofReader.Services;
 
 using static Microsoft.UI.Reactor.Factories;
-using static ProofReader.Views.Ui;
 
 namespace ProofReader.Views;
 
@@ -17,14 +16,12 @@ class SettingsView : Component<SettingsProps>
 
     public override Element Render()
     {
-        var saved = Props.Settings;
-        var (url, setUrl) = UseState(saved.Url != "" ? saved.Url : "https://generativelanguage.googleapis.com/v1beta/openai/");
-        var (key, setKey) = UseState(saved.Key);
-        var (model, setModel) = UseState(saved.Model != "" ? saved.Model : "gemini-2.5-flash");
+        var (edited, setEdited) = UseState(Props.Settings);
         var (status, setStatus) = UseState(Status.Unknown);
         var request = UseRef<CancellationTokenSource?>(null);
 
-        var edited = new ApiSettings(url, key, model);
+        UseEffect(() => () => request.Current?.Cancel());
+
         bool testing = status == Status.Progress;
 
         void CancelTest()
@@ -34,17 +31,18 @@ class SettingsView : Component<SettingsProps>
             setStatus(Status.Unknown);
         }
 
-        Action<string> Edit(Action<string> set) => value =>
+        void Update(ApiSettings next)
         {
             CancelTest();
-            set(value);
-        };
+            setEdited(next);
+        }
 
         async void Test()
         {
             var cancel = new CancellationTokenSource();
             request.Current = cancel;
             setStatus(Status.Progress);
+
             string reply = await ChatApi.SendAsync([new ChatMessage("user", "Hello")], edited, cancel.Token);
             if (request.Current != cancel)
             {
@@ -63,12 +61,16 @@ class SettingsView : Component<SettingsProps>
                     .FontSize(12).TextWrapping().Foreground(Theme.SecondaryText)),
 
             VStack(16,
-                TextBox(url, Edit(setUrl), header: "API URL"),
-                PasswordBox(key, Edit(setKey)).Header("API Key"),
-                TextBox(model, Edit(setModel), header: "Model")),
+                TextBox(edited.Url, url => Update(edited with { Url = url }), header: "API URL"),
+                PasswordBox(edited.Key, key => Update(edited with { Key = key })).Header("API Key"),
+                TextBox(edited.Model, model => Update(edited with { Model = model }), header: "Model")),
 
             HStack(10,
-                Button(Label("\uE968", testing ? "Cancel" : "Test Connection", testing), testing ? CancelTest : Test)
+                Button(
+                    HStack(8,
+                        testing ? ProgressRing().IsActive().Size(16, 16) : Icon(FontIcon("\uE968", fontSize: 16)),
+                        TextBlock(testing ? "Cancel" : "Test Connection")),
+                    testing ? CancelTest : Test)
                     .IsEnabled(edited.IsComplete).AutomationName(testing ? "Cancel" : "Test Connection"),
                 status switch
                 {
@@ -77,20 +79,22 @@ class SettingsView : Component<SettingsProps>
                     _ => null,
                 }),
 
-            Divider(),
+            Border(Empty()).Height(1).Background(Theme.DividerStroke),
 
             HStack(8,
-                saved.IsComplete
+                Props.Settings.IsComplete
                     ? Button("Cancel", () =>
                     {
                         CancelTest();
                         Props.OnCancel();
                     })
                     : null,
-                Button(Label("\uE74E", "Save & Close"), () =>
-                {
-                    AppSettings.Save(edited);
-                    Props.OnSaved(edited);
-                }).AccentButton().IsEnabled(status == Status.Success).AutomationName("Save & Close")).HAlign(HorizontalAlignment.Right));
+                Button(
+                    HStack(8, Icon(FontIcon("\uE74E", fontSize: 16)), TextBlock("Save & Close")),
+                    () =>
+                    {
+                        AppSettings.Save(edited);
+                        Props.OnSaved(edited);
+                    }).AccentButton().IsEnabled(status == Status.Success).AutomationName("Save & Close")).HAlign(HorizontalAlignment.Right));
     }
 }

@@ -12,14 +12,20 @@ static unsafe class SelectedText
 {
     public static string Get()
     {
-        const int retries = 3;
-        string result = TryGet();
-        for (int i = 0; i < retries && result == ""; i++)
+        for (int attempt = 0; attempt < 3; attempt++)
         {
-            Thread.Sleep(100);
-            result = TryGet();
+            if (attempt > 0)
+            {
+                Thread.Sleep(100);
+            }
+
+            string text = TryGet();
+            if (text != "")
+            {
+                return text;
+            }
         }
-        return result;
+        return "";
     }
 
     static string TryGet()
@@ -40,8 +46,7 @@ static unsafe class SelectedText
                 return "";
             }
 
-            Guid patternId = IUIAutomationTextPattern.IID_Guid;
-            pattern = (IUIAutomationTextPattern*)focused->GetCurrentPatternAs(UIA_PATTERN_ID.UIA_TextPatternId, &patternId);
+            pattern = GetTextPattern(focused);
             if (pattern == null)
             {
                 VARIANT trueValue = default;
@@ -51,7 +56,7 @@ static unsafe class SelectedText
                 child = focused->FindFirst(TreeScope.TreeScope_Descendants, condition);
                 if (child != null)
                 {
-                    pattern = (IUIAutomationTextPattern*)child->GetCurrentPatternAs(UIA_PATTERN_ID.UIA_TextPatternId, &patternId);
+                    pattern = GetTextPattern(child);
                 }
             }
 
@@ -80,5 +85,11 @@ static unsafe class SelectedText
             if (focused != null) focused->Release();
             if (automation != null) automation->Release();
         }
+    }
+
+    static IUIAutomationTextPattern* GetTextPattern(IUIAutomationElement* element)
+    {
+        Guid patternId = IUIAutomationTextPattern.IID_Guid;
+        return (IUIAutomationTextPattern*)element->GetCurrentPatternAs(UIA_PATTERN_ID.UIA_TextPatternId, &patternId);
     }
 }
