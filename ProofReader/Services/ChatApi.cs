@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 
 namespace ProofReader.Services;
@@ -16,11 +17,21 @@ record ChatChoice(ChatMessage? Message);
 [JsonSerializable(typeof(ChatResponse))]
 partial class ChatJson : JsonSerializerContext;
 
-static class ChatApi
+record ChatReply(string Text, string Error)
+{
+    public bool Failed => Error != "";
+
+    public static ChatReply Fail(string error) => new("", error);
+}
+
+static partial class ChatApi
 {
     static readonly HttpClient Client = new();
 
-    public static async Task<string> SendAsync(IReadOnlyList<ChatMessage> messages, ApiSettings settings, CancellationToken cancel = default)
+    [GeneratedRegex(@"<(think|thought)>.*?</\1>", RegexOptions.Singleline)]
+    private static partial Regex Reasoning();
+
+    public static async Task<ChatReply> SendAsync(IReadOnlyList<ChatMessage> messages, ApiSettings settings, CancellationToken cancel = default)
     {
         string url = settings.Url.TrimEnd('/');
         if (!url.EndsWith("/chat/completions"))
@@ -39,15 +50,17 @@ static class ChatApi
             using var response = await Client.SendAsync(request, cancel);
             if (!response.IsSuccessStatusCode)
             {
-                return "";
+                return ChatReply.Fail($"API Error: {(int)response.StatusCode}");
             }
 
             var result = await response.Content.ReadFromJsonAsync(ChatJson.Default.ChatResponse, cancel);
-            return result?.Choices?.FirstOrDefault()?.Message?.Content ?? "";
+            string content = result?.Choices?.FirstOrDefault()?.Message?.Content ?? "";
+            string text = Reasoning().Replace(content, "").Trim();
+            return text == "" ? ChatReply.Fail("The API returned an empty response.") : new(text, "");
         }
-        catch
+        catch (Exception exception)
         {
-            return "";
+            return ChatReply.Fail(exception.Message);
         }
     }
 }

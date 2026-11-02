@@ -43,13 +43,13 @@ class SettingsView : Component<SettingsProps>
             request.Current = cancel;
             setStatus(Status.Progress);
 
-            string reply = await ChatApi.SendAsync([new ChatMessage("user", "Hello")], edited, cancel.Token);
+            ChatReply reply = await ChatApi.SendAsync([new ChatMessage("user", "Hello")], edited, cancel.Token);
             if (request.Current != cancel)
             {
                 return;
             }
             request.Current = null;
-            setStatus(reply == "" ? Status.Failure : Status.Success);
+            setStatus(reply.Failed ? Status.Failure : Status.Success);
         }
 
         return VStack(20,
@@ -57,7 +57,7 @@ class SettingsView : Component<SettingsProps>
                 HStack(8,
                     Icon(FontIcon("\uE713", fontSize: 24)),
                     Subtitle("Configuration")).Margin(bottom: 8),
-                TextBlock("ProofReader works with any Model Provider that supports an OpenAI-compatible API (e.g., OpenAI, Gemini, Ollama).")
+                TextBlock("ProofReader works with any Model Provider that supports an OpenAI-compatible API.")
                     .FontSize(12).TextWrapping().Foreground(Theme.SecondaryText)),
 
             VStack(16,

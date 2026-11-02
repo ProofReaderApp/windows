@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using Windows.Data.Xml.Dom;
+using Windows.UI.Notifications;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
@@ -42,7 +44,26 @@ static unsafe class ShellWindow
             hwnd = PInvoke.CreateWindowEx(0, className, className, 0, 0, 0, 0, 0, HWND.Null, HMENU.Null, instance, null);
         }
 
-        PInvoke.RegisterHotKey(hwnd, 1, HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT, 'P');
+        if (!PInvoke.RegisterHotKey(hwnd, 1, HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT, 'P'))
+        {
+            ShowHotkeyWarning();
+        }
+    }
+
+    static void ShowHotkeyWarning()
+    {
+        try
+        {
+            XmlDocument toast = ToastNotificationManager.GetTemplateContent(ToastTemplateType.ToastText02);
+            XmlNodeList lines = toast.GetElementsByTagName("text");
+            lines[0].AppendChild(toast.CreateTextNode("Hotkey unavailable"));
+            lines[1].AppendChild(toast.CreateTextNode("Ctrl+Alt+P is used by another app."));
+            ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(toast));
+        }
+        catch (Exception)
+        {
+            // Notifications can be turned off; the app still works from the tray icon.
+        }
     }
 
     public static void ShowMenu()

@@ -30,15 +30,15 @@ class ProofreadingView : Component<ProofreadingProps>
         var (goalIndex, setGoalIndex) = UseState(0);
         var (showDiff, setShowDiff) = UseState(true);
         var (original, setOriginal) = UseState("");
+        var (sent, setSent) = UseState("");
         var (followUp, setFollowUp) = UseState("");
         var (history, setHistory) = UseState(Array.Empty<ChatMessage>());
         var (busy, setBusy) = UseState(false);
-        var (error, setError) = UseState(false);
+        var (error, setError) = UseState("");
         var request = UseRef<CancellationTokenSource?>(null);
         var window = UseWindow();
 
         Goal goal = Goals.All[goalIndex];
-        string sent = history.Length > 1 ? history[1].Content : "";
         string result = history.Length > 0 ? history[^1].Content : "";
         bool hasResult = result != "";
         bool diffShown = goal.Diff && showDiff && hasResult;
@@ -59,9 +59,9 @@ class ProofreadingView : Component<ProofreadingProps>
             var cancel = new CancellationTokenSource();
             request.Current = cancel;
             setBusy(true);
-            setError(false);
+            setError("");
 
-            string reply = await ChatApi.SendAsync(messages, Props.Settings, cancel.Token);
+            ChatReply reply = await ChatApi.SendAsync(messages, Props.Settings, cancel.Token);
             if (request.Current != cancel)
             {
                 return;
@@ -69,13 +69,13 @@ class ProofreadingView : Component<ProofreadingProps>
             request.Current = null;
             setBusy(false);
 
-            if (reply == "")
+            if (reply.Failed)
             {
-                setError(true);
+                setError(reply.Error);
                 return;
             }
 
-            setHistory([.. messages, new ChatMessage("assistant", reply)]);
+            setHistory([.. messages, new ChatMessage("assistant", reply.Text)]);
             setFollowUp("");
         }
 
@@ -83,13 +83,14 @@ class ProofreadingView : Component<ProofreadingProps>
         {
             CancelRequest();
             setOriginal(text);
+            setSent(text);
             setFollowUp("");
             setHistory([]);
-            setError(false);
+            setError("");
 
             if (text != "" && Props.Settings.IsComplete)
             {
-                Send([new ChatMessage("system", goal.Prompt), new ChatMessage("user", text)]);
+                Send([new ChatMessage("system", goal.SystemPrompt), new ChatMessage("user", Goals.Wrap(text))]);
             }
         }
 
@@ -132,7 +133,7 @@ class ProofreadingView : Component<ProofreadingProps>
                     Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock("Clear")), () => Proofread(""))
                         .SubtleButton().Padding(6, 3).FontSize(12).AutomationName("Clear")),
                 TextBox(original, setOriginal)
-                    .AcceptsReturn().TextWrapping().IsSpellCheckEnabled(false)
+                    .AcceptsReturn().TextWrapping()
                     .Height(120).AutomationName("Original Text")),
 
             Button(Label("\uE768", "Run Proofreading", busy && !hasResult), () => Proofread(original))
@@ -167,10 +168,10 @@ class ProofreadingView : Component<ProofreadingProps>
 
             Button(Label("\uE8C8", "Copy Result")).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName("Copy Result"),
 
-            ContentDialog("Connection Failed", TextBlock("Could not get a response from the API.")) with
+            ContentDialog("Connection Failed", TextBlock($"Could not get a response from the API.\n\n{error}").TextWrapping()) with
             {
-                IsOpen = error,
-                OnClosed = _ => setError(false),
+                IsOpen = error != "",
+                OnClosed = _ => setError(""),
             });
     }
 

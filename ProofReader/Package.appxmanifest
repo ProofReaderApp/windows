@@ -10,7 +10,7 @@
   <Identity
     Name="MykhailoHroshevyi.ProofReader"
     Publisher="CN=B20E3D95-14D8-4DED-80C3-3F1D5B5F05E2"
-    Version="1.8.1.0" />
+    Version="1.8.2.0" />
 
   <Properties>
     <DisplayName>ProofReader</DisplayName>

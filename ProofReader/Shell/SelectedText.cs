@@ -20,7 +20,7 @@ static unsafe class SelectedText
             }
 
             string text = TryGet();
-            if (text != "")
+            if (!string.IsNullOrWhiteSpace(text))
             {
                 return text;
             }
