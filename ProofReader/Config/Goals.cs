@@ -1,3 +1,5 @@
+using ProofReader.Services;
+
 namespace ProofReader.Config;
 
 record Goal(string Title, string Prompt, bool Diff)
@@ -14,27 +16,27 @@ static class Goals
     public static readonly Goal[] All =
     [
         new(
-            "Fix Grammar & Spelling",
+            Strings.Get("GoalFixGrammar"),
             "Proofread the text inside the <text> tags. Fix grammar and spelling errors.",
             true
         ),
         new(
-            "Make Professional",
+            Strings.Get("GoalProfessional"),
             "Rewrite the text inside the <text> tags to sound more professional and formal.",
             false
         ),
         new(
-            "Make Friendly & Casual",
+            Strings.Get("GoalFriendly"),
             "Rewrite the text inside the <text> tags to be more friendly, approachable, and casual.",
             false
         ),
         new(
-            "Make Concise",
+            Strings.Get("GoalConcise"),
             "Rewrite the text inside the <text> tags to be more concise and to the point.",
             false
         ),
         new(
-            "Summarize",
+            Strings.Get("GoalSummarize"),
             "Provide a short summary of the text inside the <text> tags.",
             false
         ),

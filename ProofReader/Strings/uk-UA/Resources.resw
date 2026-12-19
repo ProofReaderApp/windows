@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Застосунок для перевірки та покращення тексту</value>
+  </data>
+  <data name="GoalFixGrammar" xml:space="preserve">
+    <value>Виправити граматику й правопис</value>
+  </data>
+  <data name="GoalProfessional" xml:space="preserve">
+    <value>Зробити професійнішим</value>
+  </data>
+  <data name="GoalFriendly" xml:space="preserve">
+    <value>Зробити дружнім і невимушеним</value>
+  </data>
+  <data name="GoalConcise" xml:space="preserve">
+    <value>Зробити стислішим</value>
+  </data>
+  <data name="GoalSummarize" xml:space="preserve">
+    <value>Підсумувати</value>
+  </data>
+  <data name="Goal" xml:space="preserve">
+    <value>Мета</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="OriginalText" xml:space="preserve">
+    <value>Початковий текст</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Очистити</value>
+  </data>
+  <data name="RunProofreading" xml:space="preserve">
+    <value>Запустити перевірку</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="ShowDiff" xml:space="preserve">
+    <value>Показати зміни</value>
+  </data>
+  <data name="FollowUpPlaceholder" xml:space="preserve">
+    <value>Уточнити…</value>
+  </data>
+  <data name="FollowUp" xml:space="preserve">
+    <value>Уточнення</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Надіслати</value>
+  </data>
+  <data name="CopyResult" xml:space="preserve">
+    <value>Копіювати результат</value>
+  </data>
+  <data name="ConnectionFailedTitle" xml:space="preserve">
+    <value>Не вдалося підключитися</value>
+  </data>
+  <data name="ConnectionFailedMessage" xml:space="preserve">
+    <value>Не вдалося отримати відповідь від API.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="ConfigurationHint" xml:space="preserve">
+    <value>ProofReader працює з будь-яким постачальником моделей, що підтримує API, сумісний з OpenAI.</value>
+  </data>
+  <data name="ApiUrl" xml:space="preserve">
+    <value>URL-адреса API</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>Ключ API</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="TestConnection" xml:space="preserve">
+    <value>Перевірити з’єднання</value>
+  </data>
+  <data name="ConnectionSuccessful" xml:space="preserve">
+    <value>З’єднання встановлено</value>
+  </data>
+  <data name="ConnectionFailed" xml:space="preserve">
+    <value>Помилка з’єднання</value>
+  </data>
+  <data name="SaveAndClose" xml:space="preserve">
+    <value>Зберегти й закрити</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Показати</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Вийти</value>
+  </data>
+  <data name="HotkeyUnavailableTitle" xml:space="preserve">
+    <value>Сполучення клавіш недоступне</value>
+  </data>
+  <data name="HotkeyUnavailableMessage" xml:space="preserve">
+    <value>Ctrl+Alt+P уже використовує інша програма.</value>
+  </data>
+  <data name="ApiError" xml:space="preserve">
+    <value>Помилка API: {0}</value>
+  </data>
+  <data name="EmptyResponse" xml:space="preserve">
+    <value>API повернув порожню відповідь.</value>
+  </data>
+</root>

@@ -10,6 +10,8 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 using Microsoft.UI.Reactor;
 
+using ProofReader.Services;
+
 namespace ProofReader.Shell;
 
 static unsafe class ShellWindow
@@ -56,8 +58,8 @@ static unsafe class ShellWindow
         {
             XmlDocument toast = ToastNotificationManager.GetTemplateContent(ToastTemplateType.ToastText02);
             XmlNodeList lines = toast.GetElementsByTagName("text");
-            lines[0].AppendChild(toast.CreateTextNode("Hotkey unavailable"));
-            lines[1].AppendChild(toast.CreateTextNode("Ctrl+Alt+P is used by another app."));
+            lines[0].AppendChild(toast.CreateTextNode(Strings.Get("HotkeyUnavailableTitle")));
+            lines[1].AppendChild(toast.CreateTextNode(Strings.Get("HotkeyUnavailableMessage")));
             ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(toast));
         }
         catch (Exception)
@@ -71,8 +73,8 @@ static unsafe class ShellWindow
         PInvoke.GetCursorPos(out var cursor);
 
         HMENU menu = PInvoke.CreatePopupMenu();
-        fixed (char* show = "Show")
-        fixed (char* exit = "Exit")
+        fixed (char* show = Strings.Get("TrayShow"))
+        fixed (char* exit = Strings.Get("TrayExit"))
         {
             PInvoke.AppendMenu(menu, MENU_ITEM_FLAGS.MF_STRING, MenuShow, show);
             PInvoke.AppendMenu(menu, MENU_ITEM_FLAGS.MF_SEPARATOR, 0, null);

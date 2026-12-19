@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppDescription" xml:space="preserve">
+    <value>A proofreading application</value>
+  </data>
+  <data name="GoalFixGrammar" xml:space="preserve">
+    <value>Fix Grammar &amp; Spelling</value>
+  </data>
+  <data name="GoalProfessional" xml:space="preserve">
+    <value>Make Professional</value>
+  </data>
+  <data name="GoalFriendly" xml:space="preserve">
+    <value>Make Friendly &amp; Casual</value>
+  </data>
+  <data name="GoalConcise" xml:space="preserve">
+    <value>Make Concise</value>
+  </data>
+  <data name="GoalSummarize" xml:space="preserve">
+    <value>Summarize</value>
+  </data>
+  <data name="Goal" xml:space="preserve">
+    <value>Goal</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="OriginalText" xml:space="preserve">
+    <value>Original Text</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="RunProofreading" xml:space="preserve">
+    <value>Run Proofreading</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="ShowDiff" xml:space="preserve">
+    <value>Show Diff</value>
+  </data>
+  <data name="FollowUpPlaceholder" xml:space="preserve">
+    <value>Follow up...</value>
+  </data>
+  <data name="FollowUp" xml:space="preserve">
+    <value>Follow up</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="CopyResult" xml:space="preserve">
+    <value>Copy Result</value>
+  </data>
+  <data name="ConnectionFailedTitle" xml:space="preserve">
+    <value>Connection Failed</value>
+  </data>
+  <data name="ConnectionFailedMessage" xml:space="preserve">
+    <value>Could not get a response from the API.</value>
+  </data>
+  <data name="Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="ConfigurationHint" xml:space="preserve">
+    <value>ProofReader works with any Model Provider that supports an OpenAI-compatible API.</value>
+  </data>
+  <data name="ApiUrl" xml:space="preserve">
+    <value>API URL</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>API Key</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TestConnection" xml:space="preserve">
+    <value>Test Connection</value>
+  </data>
+  <data name="ConnectionSuccessful" xml:space="preserve">
+    <value>Connection Successful</value>
+  </data>
+  <data name="ConnectionFailed" xml:space="preserve">
+    <value>Connection Failed</value>
+  </data>
+  <data name="SaveAndClose" xml:space="preserve">
+    <value>Save &amp; Close</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="HotkeyUnavailableTitle" xml:space="preserve">
+    <value>Hotkey unavailable</value>
+  </data>
+  <data name="HotkeyUnavailableMessage" xml:space="preserve">
+    <value>Ctrl+Alt+P is used by another app.</value>
+  </data>
+  <data name="ApiError" xml:space="preserve">
+    <value>API Error: {0}</value>
+  </data>
+  <data name="EmptyResponse" xml:space="preserve">
+    <value>The API returned an empty response.</value>
+  </data>
+</root>

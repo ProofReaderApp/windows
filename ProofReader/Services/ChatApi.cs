@@ -50,13 +50,13 @@ static partial class ChatApi
             using var response = await Client.SendAsync(request, cancel);
             if (!response.IsSuccessStatusCode)
             {
-                return ChatReply.Fail($"API Error: {(int)response.StatusCode}");
+                return ChatReply.Fail(string.Format(Strings.Get("ApiError"), (int)response.StatusCode));
             }
 
             var result = await response.Content.ReadFromJsonAsync(ChatJson.Default.ChatResponse, cancel);
             string content = result?.Choices?.FirstOrDefault()?.Message?.Content ?? "";
             string text = Reasoning().Replace(content, "").Trim();
-            return text == "" ? ChatReply.Fail("The API returned an empty response.") : new(text, "");
+            return text == "" ? ChatReply.Fail(Strings.Get("EmptyResponse")) : new(text, "");
         }
         catch (Exception exception)
         {

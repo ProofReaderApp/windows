@@ -47,7 +47,8 @@ C# on WinUI 3, the UI and its state are built with [Reactor](https://github.com/
 |-------------------------|----------------------------------------------------------------|
 | `ProofReader/Views`     | Reactor components: main window, settings and proofreading     |
 | `ProofReader/Shell`     | Global hotkey, tray menu, selected text, single instance       |
-| `ProofReader/Services`  | API client, settings storage, word diff                        |
+| `ProofReader/Services`  | API client, settings storage, word diff, localized strings     |
+| `ProofReader/Strings`   | UI text per language (`en-US`, `uk-UA`) as `.resw` files       |
 | `ProofReader/Config`    | Proofreading goals and their prompts                           |
 | `ProofReader/Assets`    | App icon and package logos                                     |
 

@@ -110,7 +110,7 @@ class ProofreadingView : Component<ProofreadingProps>
 
         var copy = new Command
         {
-            Label = "Copy Result",
+            Label = Strings.Get("CopyResult"),
             Execute = () =>
             {
                 CopyText(result);
@@ -121,27 +121,27 @@ class ProofreadingView : Component<ProofreadingProps>
         };
 
         return VStack(16,
-            Header("Goal",
+            Header(Strings.Get("Goal"),
                 Button(Icon(FontIcon("\uE713", fontSize: 20)), () => Props.SetEditing(true))
-                    .SubtleButton().Padding(6).ToolTip("Settings").AutomationName("Settings")),
+                    .SubtleButton().Padding(6).ToolTip(Strings.Get("Settings")).AutomationName(Strings.Get("Settings"))),
 
             ComboBox(Goals.Titles, goalIndex, setGoalIndex)
                 .HAlign(HorizontalAlignment.Stretch),
 
             VStack(8,
-                Header("Original Text",
-                    Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock("Clear")), () => Proofread(""))
-                        .SubtleButton().Padding(6, 3).FontSize(12).AutomationName("Clear")),
+                Header(Strings.Get("OriginalText"),
+                    Button(HStack(4, Icon(FontIcon("\uE74D", fontSize: 14)), TextBlock(Strings.Get("Clear"))), () => Proofread(""))
+                        .SubtleButton().Padding(6, 3).FontSize(12).AutomationName(Strings.Get("Clear"))),
                 TextBox(original, setOriginal)
                     .AcceptsReturn().TextWrapping()
-                    .Height(120).AutomationName("Original Text")),
+                    .Height(120).AutomationName(Strings.Get("OriginalText"))),
 
-            Button(Label("\uE768", "Run Proofreading", busy && !hasResult), () => Proofread(original))
-                .AccentButton().IsEnabled(original != "" && !busy).AutomationName("Run Proofreading"),
+            Button(Label("\uE768", Strings.Get("RunProofreading"), busy && !hasResult), () => Proofread(original))
+                .AccentButton().IsEnabled(original != "" && !busy).AutomationName(Strings.Get("RunProofreading")),
 
             VStack(8,
-                Header("Result",
-                    ToggleSwitch(showDiff, setShowDiff, "Show Diff", "Show Diff")
+                Header(Strings.Get("Result"),
+                    ToggleSwitch(showDiff, setShowDiff, Strings.Get("ShowDiff"), Strings.Get("ShowDiff"))
                         .MinWidth(0).Opacity(goal.Diff ? 1 : 0).IsEnabled(goal.Diff)).MinHeight(32),
                 (RichEditBox() with { IsReadOnly = true, IsSpellCheckEnabled = false })
                     .TextWrapping()
@@ -151,7 +151,7 @@ class ProofreadingView : Component<ProofreadingProps>
 
             hasResult
                 ? FlexRow(
-                    TextBox(followUp, setFollowUp, "Follow up...")
+                    TextBox(followUp, setFollowUp, Strings.Get("FollowUpPlaceholder"))
                         .OnKeyDown((_, args) =>
                         {
                             if (args.Key == VirtualKey.Enter)
@@ -159,16 +159,16 @@ class ProofreadingView : Component<ProofreadingProps>
                                 FollowUp();
                             }
                         })
-                        .IsEnabled(!busy).Flex(grow: 1, basis: 0).AutomationName("Follow up"),
-                    Button(Label("\uE724", "Send", busy), FollowUp)
-                        .IsEnabled(followUp != "" && !busy).AutomationName("Send")) with { ColumnGap = 8 }
+                        .IsEnabled(!busy).Flex(grow: 1, basis: 0).AutomationName(Strings.Get("FollowUp")),
+                    Button(Label("\uE724", Strings.Get("Send"), busy), FollowUp)
+                        .IsEnabled(followUp != "" && !busy).AutomationName(Strings.Get("Send"))) with { ColumnGap = 8 }
                 : null,
 
             Border(Empty()).Height(1).Background(Theme.DividerStroke),
 
-            Button(Label("\uE8C8", "Copy Result")).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName("Copy Result"),
+            Button(Label("\uE8C8", Strings.Get("CopyResult"))).Command(copy).HAlign(HorizontalAlignment.Right).AutomationName(Strings.Get("CopyResult")),
 
-            ContentDialog("Connection Failed", TextBlock($"Could not get a response from the API.\n\n{error}").TextWrapping()) with
+            ContentDialog(Strings.Get("ConnectionFailedTitle"), TextBlock($"{Strings.Get("ConnectionFailedMessage")}\n\n{error}").TextWrapping()) with
             {
                 IsOpen = error != "",
                 OnClosed = _ => setError(""),

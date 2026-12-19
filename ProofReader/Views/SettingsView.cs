@@ -56,26 +56,26 @@ class SettingsView : Component<SettingsProps>
             VStack(
                 HStack(8,
                     Icon(FontIcon("\uE713", fontSize: 24)),
-                    Subtitle("Configuration")).Margin(bottom: 8),
-                TextBlock("ProofReader works with any Model Provider that supports an OpenAI-compatible API.")
+                    Subtitle(Strings.Get("Configuration"))).Margin(bottom: 8),
+                TextBlock(Strings.Get("ConfigurationHint"))
                     .FontSize(12).TextWrapping().Foreground(Theme.SecondaryText)),
 
             VStack(16,
-                TextBox(edited.Url, url => Update(edited with { Url = url }), header: "API URL"),
-                PasswordBox(edited.Key, key => Update(edited with { Key = key })).Header("API Key"),
-                TextBox(edited.Model, model => Update(edited with { Model = model }), header: "Model")),
+                TextBox(edited.Url, url => Update(edited with { Url = url }), header: Strings.Get("ApiUrl")),
+                PasswordBox(edited.Key, key => Update(edited with { Key = key })).Header(Strings.Get("ApiKey")),
+                TextBox(edited.Model, model => Update(edited with { Model = model }), header: Strings.Get("Model"))),
 
             HStack(10,
                 Button(
                     HStack(8,
                         testing ? ProgressRing().IsActive().Size(16, 16) : Icon(FontIcon("\uE968", fontSize: 16)),
-                        TextBlock(testing ? "Cancel" : "Test Connection")),
+                        TextBlock(testing ? Strings.Get("Cancel") : Strings.Get("TestConnection"))),
                     testing ? CancelTest : Test)
-                    .IsEnabled(edited.IsComplete).AutomationName(testing ? "Cancel" : "Test Connection"),
+                    .IsEnabled(edited.IsComplete).AutomationName(testing ? Strings.Get("Cancel") : Strings.Get("TestConnection")),
                 status switch
                 {
-                    Status.Success => TextBlock("Connection Successful").FontSize(12).Foreground(Theme.SystemSuccess).VAlign(VerticalAlignment.Center),
-                    Status.Failure => TextBlock("Connection Failed").FontSize(12).Foreground(Theme.SystemCritical).VAlign(VerticalAlignment.Center),
+                    Status.Success => TextBlock(Strings.Get("ConnectionSuccessful")).FontSize(12).Foreground(Theme.SystemSuccess).VAlign(VerticalAlignment.Center),
+                    Status.Failure => TextBlock(Strings.Get("ConnectionFailed")).FontSize(12).Foreground(Theme.SystemCritical).VAlign(VerticalAlignment.Center),
                     _ => null,
                 }),
 
@@ -83,18 +83,18 @@ class SettingsView : Component<SettingsProps>
 
             HStack(8,
                 Props.Settings.IsComplete
-                    ? Button("Cancel", () =>
+                    ? Button(Strings.Get("Cancel"), () =>
                     {
                         CancelTest();
                         Props.OnCancel();
-                    })
+                    }).AutomationName(Strings.Get("Cancel"))
                     : null,
                 Button(
-                    HStack(8, Icon(FontIcon("\uE74E", fontSize: 16)), TextBlock("Save & Close")),
+                    HStack(8, Icon(FontIcon("\uE74E", fontSize: 16)), TextBlock(Strings.Get("SaveAndClose"))),
                     () =>
                     {
                         AppSettings.Save(edited);
                         Props.OnSaved(edited);
-                    }).AccentButton().IsEnabled(status == Status.Success).AutomationName("Save & Close")).HAlign(HorizontalAlignment.Right));
+                    }).AccentButton().IsEnabled(status == Status.Success).AutomationName(Strings.Get("SaveAndClose"))).HAlign(HorizontalAlignment.Right));
     }
 }
