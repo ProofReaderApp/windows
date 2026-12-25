@@ -109,7 +109,7 @@
     <value>Hotkey unavailable</value>
   </data>
   <data name="HotkeyUnavailableMessage" xml:space="preserve">
-    <value>Ctrl+Alt+P is used by another app.</value>
+    <value>Ctrl+Shift+P is used by another app.</value>
   </data>
   <data name="ApiError" xml:space="preserve">
     <value>API Error: {0}</value>

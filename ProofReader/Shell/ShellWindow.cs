@@ -46,7 +46,7 @@ static unsafe class ShellWindow
             hwnd = PInvoke.CreateWindowEx(0, className, className, 0, 0, 0, 0, 0, HWND.Null, HMENU.Null, instance, null);
         }
 
-        if (!PInvoke.RegisterHotKey(hwnd, 1, HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT, 'P'))
+        if (!PInvoke.RegisterHotKey(hwnd, 1, HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_SHIFT | HOT_KEY_MODIFIERS.MOD_NOREPEAT, 'P'))
         {
             ShowHotkeyWarning();
         }

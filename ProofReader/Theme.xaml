@@ -1,0 +1,10 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Text selection highlight. -->
+    <Color x:Key="SystemAccentColor">#528061</Color>
+    <!-- Accent fills in Light theme. -->
+    <Color x:Key="SystemAccentColorDark1">#407351</Color>
+    <!-- Accent fills in Dark theme. -->
+    <Color x:Key="SystemAccentColorLight2">#648D71</Color>
+</ResourceDictionary>

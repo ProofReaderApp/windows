@@ -109,7 +109,7 @@
     <value>Сполучення клавіш недоступне</value>
   </data>
   <data name="HotkeyUnavailableMessage" xml:space="preserve">
-    <value>Ctrl+Alt+P уже використовує інша програма.</value>
+    <value>Ctrl+Shift+P уже використовує інша програма.</value>
   </data>
   <data name="ApiError" xml:space="preserve">
     <value>Помилка API: {0}</value>

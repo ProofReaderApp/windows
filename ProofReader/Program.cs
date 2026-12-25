@@ -4,7 +4,6 @@ using Microsoft.UI.Reactor.Core;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 
-using Windows.UI;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
@@ -28,7 +27,8 @@ ReactorApp.ShutdownPolicy = ShutdownPolicy.Explicit;
 
 ReactorApp.Run(_ =>
 {
-    ApplyAccentColor();
+    Application.Current.Resources.MergedDictionaries.Add(
+        new ResourceDictionary { Source = new Uri("ms-appx:///Theme.xaml") });
 
     bool autostart = args.Contains("--autostart");
     string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
@@ -84,17 +84,3 @@ ReactorApp.Run(_ =>
             ReactorApp.Exit();
         });
 });
-
-static void ApplyAccentColor()
-{
-    var resources = new ResourceDictionary();
-    resources.MergedDictionaries.Add(Application.Current.Resources);
-    resources["SystemAccentColor"] = Color.FromArgb(255, 0x52, 0x80, 0x61);
-    resources["SystemAccentColorDark1"] = Color.FromArgb(255, 0x40, 0x73, 0x51);
-    resources["SystemAccentColorDark2"] = Color.FromArgb(255, 0x2D, 0x66, 0x42);
-    resources["SystemAccentColorDark3"] = Color.FromArgb(255, 0x1F, 0x59, 0x36);
-    resources["SystemAccentColorLight1"] = Color.FromArgb(255, 0x52, 0x80, 0x61);
-    resources["SystemAccentColorLight2"] = Color.FromArgb(255, 0x64, 0x8D, 0x71);
-    resources["SystemAccentColorLight3"] = Color.FromArgb(255, 0x77, 0x9B, 0x81);
-    Application.Current.Resources = resources;
-}

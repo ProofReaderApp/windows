@@ -117,7 +117,7 @@ class ProofreadingView : Component<ProofreadingProps>
                 window?.Hide();
             },
             CanExecute = hasResult,
-            Accelerator = Accelerator(VirtualKey.C, VirtualKeyModifiers.Control | VirtualKeyModifiers.Menu),
+            Accelerator = Accelerator(VirtualKey.C, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift),
         };
 
         return VStack(16,
